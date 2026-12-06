@@ -1,0 +1,6 @@
+{
+  "name": "NETLABS Partner360",
+  "description": "Intelligent Partner & Customer Management platform for Phase 1 partner onboarding, agreement lifecycle, centralized customer registration, account ownership, opportunity lock-in, and conflict resolution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

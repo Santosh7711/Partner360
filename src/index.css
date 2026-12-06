@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-app-bg: #F8F9FC;
+  --color-surface: #FFFFFF;
+  --color-ink: #1E293B;
+  --color-ink-muted: #64748B;
+  --color-line: #E2E8F0;
+
+  --color-brand-violet: #7C3AED;
+  --color-brand-orange: #F97316;
+  --color-mod-teal: #14B8A6;
+  --color-mod-blue: #3B82F6;
+  --color-mod-indigo: #4F46E5;
+  --color-mod-rose: #EC4899;
+
+  --color-pastel-lavender: #F3E8FF;
+  --color-pastel-peach: #FFF1E6;
+  --color-pastel-mint: #DCFCE7;
+  --color-pastel-sky: #DBEAFE;
+  --color-pastel-teal: #CCFBF1;
+  --color-pastel-rose: #FCE7F3;
+  --color-pastel-indigo: #E0E7FF;
+  --color-pastel-amber: #FEF3C7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F8F9FC;
+    color: #1E293B;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #7C3AED;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for drawers and tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
