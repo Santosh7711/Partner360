@@ -162,328 +162,380 @@ export const PartnerOnboardingWizard: React.FC<PartnerOnboardingWizardProps> = (
     onComplete(created);
   };
 
+  const progressPercent = Math.round((step / STEPS.length) * 100);
+  const trackFillPercent = ((step - 1) / (STEPS.length - 1)) * 100;
+
   const inputClass = (field: string) =>
-    `w-full px-3.5 py-2 text-sm bg-white border rounded-[9px] text-[#1E293B] placeholder:text-[#94A3B8] focus:ring-2 focus:ring-[#7C3AED]/15 outline-none transition-all ${
+    `w-full px-3.5 py-2.5 text-sm bg-white border rounded-[10px] text-[#1E293B] placeholder:text-[#94A3B8] focus:ring-3 focus:ring-[#7C3AED]/12 outline-none transition-all ${
       errors[field]
         ? 'border-[#EF4444] focus:border-[#EF4444]'
-        : 'border-[#E2E8F0] focus:border-[#7C3AED]'
+        : 'border-[#E2E8F0] hover:border-slate-300 focus:border-[#7C3AED]'
     }`;
 
   return (
-    <div className="bg-white rounded-[16px] border border-[#E2E8F0] p-6 max-w-4xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#E2E8F0]">
+    <div className="surface-card p-6 sm:p-8 max-w-4xl">
+      {/* Header + Overall Progress Readout */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[#E2E8F0]">
         <div>
           <span className="text-xs font-semibold text-[#EA580C]">Digital Partner Onboarding</span>
-          <h2 className="font-display text-lg font-bold text-[#1E293B] mt-0.5">
+          <h2 className="font-display text-xl font-bold text-[#1E293B] mt-1">
             Register New Partner Organization
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="text-xs text-[#64748B] mt-1">
             A unique Partner ID (PTR-2026-XXX) and onboarding checklist will be generated automatically.
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
-        </Button>
+        <div className="flex items-center gap-3 self-start">
+          <div className="text-right">
+            <p className="text-[11px] font-medium text-[#64748B]">
+              Step {step} of {STEPS.length}
+            </p>
+            <p className="text-xs font-bold text-[#EA580C] tabular-nums">{progressPercent}% complete</p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onCancel}>
+            Cancel
+          </Button>
+        </div>
       </div>
 
-      {/* Horizontal Progress Stepper */}
-      <ol className="grid grid-cols-2 md:grid-cols-4 gap-3 my-6" aria-label="Onboarding steps">
-        {STEPS.map((s) => {
-          const isCompleted = step > s.id;
-          const isCurrent = step === s.id;
-          return (
-            <li
-              key={s.id}
-              className={`rounded-[12px] p-3 border transition-all ${
-                isCurrent
-                  ? 'bg-[#FFF1E6]/75 border-[#F97316]'
-                  : isCompleted
-                  ? 'bg-[#DCFCE7]/50 border-[#BBF7D0]'
-                  : 'bg-[#F8F9FC] border-[#E2E8F0]'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                    isCurrent
-                      ? 'bg-[#F97316] text-white'
-                      : isCompleted
-                      ? 'bg-[#22C55E] text-white'
-                      : 'bg-white border border-[#E2E8F0] text-[#64748B]'
-                  }`}
-                >
-                  {isCompleted ? <Check className="w-4 h-4" /> : s.id}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#1E293B] truncate">{s.title}</p>
-                  <p className="text-[11px] text-[#64748B] truncate">{s.subtitle}</p>
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-
-      {/* Step 1: Company Profile */}
-      {step === 1 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Company Name <span className="text-[#EF4444]">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.companyName}
-              onChange={(e) => updateField('companyName', e.target.value)}
-              placeholder="e.g. Summit Cloud Integrators"
-              className={inputClass('companyName')}
+      {/* Connected Horizontal Progress Stepper */}
+      <div className="my-7">
+        {/* Mobile compact progress bar */}
+        <div className="md:hidden mb-4">
+          <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#F97316] to-[#7C3AED] rounded-full transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
             />
-            {errors.companyName && (
-              <p className="mt-1 text-xs text-[#EF4444]">{errors.companyName}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Registered Legal Name
-            </label>
-            <input
-              type="text"
-              value={form.legalName}
-              onChange={(e) => updateField('legalName', e.target.value)}
-              placeholder="e.g. Summit Cloud Integrators Pvt Ltd"
-              className={inputClass('legalName')}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Corporate Domain <span className="text-[#EF4444]">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.domain}
-              onChange={(e) => updateField('domain', e.target.value)}
-              placeholder="e.g. summitcloud.io"
-              className={inputClass('domain')}
-            />
-            {errors.domain && <p className="mt-1 text-xs text-[#EF4444]">{errors.domain}</p>}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Tax / Business ID (GSTIN / EIN / VAT) <span className="text-[#EF4444]">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.taxId}
-              onChange={(e) => updateField('taxId', e.target.value)}
-              placeholder="e.g. GSTIN29AABCS1234F1Z5"
-              className={inputClass('taxId')}
-            />
-            {errors.taxId && <p className="mt-1 text-xs text-[#EF4444]">{errors.taxId}</p>}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Partner Track
-            </label>
-            <select
-              value={form.partnerType}
-              onChange={(e) =>
-                updateField('partnerType', e.target.value as Partner['partnerType'])
-              }
-              className={inputClass('partnerType')}
-            >
-              <option value="System Integrator">System Integrator</option>
-              <option value="Cloud Reseller">Cloud Reseller</option>
-              <option value="Managed Service Provider">Managed Service Provider</option>
-              <option value="Consulting Partner">Consulting Partner</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Initial Program Tier
-            </label>
-            <select
-              value={form.tier}
-              onChange={(e) => updateField('tier', e.target.value as Partner['tier'])}
-              className={inputClass('tier')}
-            >
-              <option value="Registered">Registered</option>
-              <option value="Select">Select</option>
-              <option value="Premier">Premier</option>
-            </select>
           </div>
         </div>
-      )}
 
-      {/* Step 2: Primary Contact & Territory */}
-      {step === 2 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Primary Contact Name <span className="text-[#EF4444]">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.primaryContactName}
-              onChange={(e) => updateField('primaryContactName', e.target.value)}
-              placeholder="e.g. Devika Menon"
-              className={inputClass('primaryContactName')}
-            />
-            {errors.primaryContactName && (
-              <p className="mt-1 text-xs text-[#EF4444]">{errors.primaryContactName}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Primary Work Email <span className="text-[#EF4444]">*</span>
-            </label>
-            <input
-              type="email"
-              value={form.primaryContactEmail}
-              onChange={(e) => updateField('primaryContactEmail', e.target.value)}
-              placeholder="devika@summitcloud.io"
-              className={inputClass('primaryContactEmail')}
-            />
-            {errors.primaryContactEmail && (
-              <p className="mt-1 text-xs text-[#EF4444]">{errors.primaryContactEmail}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Contact Phone
-            </label>
-            <input
-              type="tel"
-              value={form.primaryContactPhone}
-              onChange={(e) => updateField('primaryContactPhone', e.target.value)}
-              placeholder="+91 80 4120 9900"
-              className={inputClass('primaryContactPhone')}
+        <div className="relative">
+          {/* Desktop connecting track line */}
+          <div
+            className="hidden md:block absolute top-5 left-[12%] right-[12%] h-[3px] bg-slate-100 rounded-full"
+            aria-hidden="true"
+          >
+            <div
+              className="h-full bg-gradient-to-r from-[#22C55E] via-[#F97316] to-[#7C3AED] rounded-full transition-all duration-300"
+              style={{ width: `${trackFillPercent}%` }}
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">Region</label>
-            <select
-              value={form.region}
-              onChange={(e) => updateField('region', e.target.value as Partner['region'])}
-              className={inputClass('region')}
-            >
-              <option value="APAC">APAC</option>
-              <option value="EMEA">EMEA</option>
-              <option value="North America">North America</option>
-              <option value="Middle East">Middle East</option>
-            </select>
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
-              Country <span className="text-[#EF4444]">*</span>
-            </label>
-            <input
-              type="text"
-              value={form.country}
-              onChange={(e) => updateField('country', e.target.value)}
-              placeholder="e.g. India, Singapore, Germany, United States"
-              className={inputClass('country')}
-            />
-            {errors.country && <p className="mt-1 text-xs text-[#EF4444]">{errors.country}</p>}
-          </div>
-        </div>
-      )}
-
-      {/* Step 3: Compliance Document Upload */}
-      {step === 3 && (
-        <div className="space-y-3">
-          <p className="text-xs text-[#64748B]">
-            Attach compliance documents now or leave them pending to upload later in the Partner Portal.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {DOC_OPTIONS.map((doc) => {
-              const attached = form.uploadedDocTypes.includes(doc.type);
+          <ol className="relative grid grid-cols-2 md:grid-cols-4 gap-3" aria-label="Onboarding steps">
+            {STEPS.map((s) => {
+              const Icon = s.icon;
+              const isCompleted = step > s.id;
+              const isCurrent = step === s.id;
               return (
-                <button
-                  key={doc.type}
-                  type="button"
-                  onClick={() => toggleDocUpload(doc.type)}
-                  className={`p-4 rounded-[12px] border text-left transition-all cursor-pointer ${
-                    attached
-                      ? 'bg-[#DCFCE7]/50 border-[#22C55E]'
-                      : 'bg-[#F8F9FC] border-dashed border-slate-300 hover:border-[#7C3AED]'
-                  }`}
+                <li
+                  key={s.id}
+                  className="flex flex-col items-center text-center px-2 py-1"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-semibold text-[#1E293B]">
-                        {doc.label}{' '}
-                        {doc.mandatory && <span className="text-[#EF4444] text-xs">*</span>}
-                      </p>
-                      <p className="text-xs text-[#64748B] mt-1">{doc.hint}</p>
-                    </div>
-                    <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        attached ? 'bg-[#22C55E] text-white' : 'bg-white text-[#64748B] border border-[#E2E8F0]'
-                      }`}
-                    >
-                      {attached ? <Check className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
-                    </div>
+                  <div
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
+                      isCurrent
+                        ? 'bg-[#F97316] text-white ring-4 ring-[#FFF1E6] shadow-[0_4px_12px_rgba(249,115,22,0.3)]'
+                        : isCompleted
+                        ? 'bg-[#22C55E] text-white ring-4 ring-[#DCFCE7]'
+                        : 'bg-white border-2 border-[#E2E8F0] text-[#94A3B8]'
+                    }`}
+                  >
+                    {isCompleted ? <Check className="w-4.5 h-4.5" /> : <Icon className="w-4 h-4" />}
                   </div>
-                  <p className="mt-2.5 text-xs font-medium text-[#475569]">
-                    {attached ? 'Simulated PDF file attached (click to remove)' : 'Click to attach simulated PDF'}
+                  <p
+                    className={`mt-2.5 text-xs font-bold ${
+                      isCurrent
+                        ? 'text-[#EA580C]'
+                        : isCompleted
+                        ? 'text-[#1E293B]'
+                        : 'text-[#64748B]'
+                    }`}
+                  >
+                    {s.title}
                   </p>
-                </button>
+                  <p className="text-[11px] text-[#64748B] mt-0.5">{s.subtitle}</p>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
-      )}
+      </div>
 
-      {/* Step 4: Review & Submit */}
-      {step === 4 && (
-        <div className="space-y-4">
-          <div className="rounded-[12px] bg-[#F8F9FC] border border-[#E2E8F0] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      {/* Step Content Container */}
+      <div className="rounded-[14px] bg-[#F8F9FC]/70 border border-[#E2E8F0]/80 p-5 sm:p-6">
+        {/* Step 1: Company Profile */}
+        {step === 1 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Company Name <span className="text-[#EF4444]">*</span>
+              </label>
+              <input
+                type="text"
+                value={form.companyName}
+                onChange={(e) => updateField('companyName', e.target.value)}
+                placeholder="e.g. Summit Cloud Integrators"
+                className={inputClass('companyName')}
+              />
+              {errors.companyName && (
+                <p className="mt-1 text-xs text-[#EF4444]">{errors.companyName}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Registered Legal Name
+              </label>
+              <input
+                type="text"
+                value={form.legalName}
+                onChange={(e) => updateField('legalName', e.target.value)}
+                placeholder="e.g. Summit Cloud Integrators Pvt Ltd"
+                className={inputClass('legalName')}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Corporate Domain <span className="text-[#EF4444]">*</span>
+              </label>
+              <input
+                type="text"
+                value={form.domain}
+                onChange={(e) => updateField('domain', e.target.value)}
+                placeholder="e.g. summitcloud.io"
+                className={inputClass('domain')}
+              />
+              {errors.domain && <p className="mt-1 text-xs text-[#EF4444]">{errors.domain}</p>}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Tax / Business ID (GSTIN / EIN / VAT) <span className="text-[#EF4444]">*</span>
+              </label>
+              <input
+                type="text"
+                value={form.taxId}
+                onChange={(e) => updateField('taxId', e.target.value)}
+                placeholder="e.g. GSTIN29AABCS1234F1Z5"
+                className={inputClass('taxId')}
+              />
+              {errors.taxId && <p className="mt-1 text-xs text-[#EF4444]">{errors.taxId}</p>}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Partner Track
+              </label>
+              <select
+                value={form.partnerType}
+                onChange={(e) =>
+                  updateField('partnerType', e.target.value as Partner['partnerType'])
+                }
+                className={inputClass('partnerType')}
+              >
+                <option value="System Integrator">System Integrator</option>
+                <option value="Cloud Reseller">Cloud Reseller</option>
+                <option value="Managed Service Provider">Managed Service Provider</option>
+                <option value="Consulting Partner">Consulting Partner</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Initial Program Tier
+              </label>
+              <select
+                value={form.tier}
+                onChange={(e) => updateField('tier', e.target.value as Partner['tier'])}
+                className={inputClass('tier')}
+              >
+                <option value="Registered">Registered</option>
+                <option value="Select">Select</option>
+                <option value="Premier">Premier</option>
+              </select>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Primary Contact & Territory */}
+        {step === 2 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Primary Contact Name <span className="text-[#EF4444]">*</span>
+              </label>
+              <input
+                type="text"
+                value={form.primaryContactName}
+                onChange={(e) => updateField('primaryContactName', e.target.value)}
+                placeholder="e.g. Devika Menon"
+                className={inputClass('primaryContactName')}
+              />
+              {errors.primaryContactName && (
+                <p className="mt-1 text-xs text-[#EF4444]">{errors.primaryContactName}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Primary Work Email <span className="text-[#EF4444]">*</span>
+              </label>
+              <input
+                type="email"
+                value={form.primaryContactEmail}
+                onChange={(e) => updateField('primaryContactEmail', e.target.value)}
+                placeholder="devika@summitcloud.io"
+                className={inputClass('primaryContactEmail')}
+              />
+              {errors.primaryContactEmail && (
+                <p className="mt-1 text-xs text-[#EF4444]">{errors.primaryContactEmail}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Contact Phone
+              </label>
+              <input
+                type="tel"
+                value={form.primaryContactPhone}
+                onChange={(e) => updateField('primaryContactPhone', e.target.value)}
+                placeholder="+91 80 4120 9900"
+                className={inputClass('primaryContactPhone')}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">Region</label>
+              <select
+                value={form.region}
+                onChange={(e) => updateField('region', e.target.value as Partner['region'])}
+                className={inputClass('region')}
+              >
+                <option value="APAC">APAC</option>
+                <option value="EMEA">EMEA</option>
+                <option value="North America">North America</option>
+                <option value="Middle East">Middle East</option>
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-[#1E293B] mb-1.5">
+                Country <span className="text-[#EF4444]">*</span>
+              </label>
+              <input
+                type="text"
+                value={form.country}
+                onChange={(e) => updateField('country', e.target.value)}
+                placeholder="e.g. India, Singapore, Germany, United States"
+                className={inputClass('country')}
+              />
+              {errors.country && <p className="mt-1 text-xs text-[#EF4444]">{errors.country}</p>}
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Compliance Document Upload */}
+        {step === 3 && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-[#64748B]">
+                Attach compliance documents now or leave them pending to upload later in the Partner Portal.
+              </p>
+              <span className="text-xs font-semibold text-[#7C3AED] tabular-nums">
+                {form.uploadedDocTypes.length} of {DOC_OPTIONS.length} attached
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {DOC_OPTIONS.map((doc) => {
+                const attached = form.uploadedDocTypes.includes(doc.type);
+                return (
+                  <button
+                    key={doc.type}
+                    type="button"
+                    onClick={() => toggleDocUpload(doc.type)}
+                    className={`p-4 rounded-[13px] border text-left transition-all duration-150 cursor-pointer ${
+                      attached
+                        ? 'bg-[#DCFCE7]/55 border-[#22C55E] shadow-[0_2px_10px_rgba(34,197,94,0.1)]'
+                        : 'bg-white border-dashed border-slate-300 hover:border-[#7C3AED] hover:bg-[#FAF5FF]/40'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div>
+                        <p className="text-sm font-semibold text-[#1E293B]">
+                          {doc.label}{' '}
+                          {doc.mandatory && <span className="text-[#EF4444] text-xs">*</span>}
+                        </p>
+                        <p className="text-xs text-[#64748B] mt-1 leading-relaxed">{doc.hint}</p>
+                      </div>
+                      <div
+                        className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 transition-colors ${
+                          attached
+                            ? 'bg-[#22C55E] text-white'
+                            : 'bg-[#F8F9FC] text-[#64748B] border border-[#E2E8F0]'
+                        }`}
+                      >
+                        {attached ? <Check className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
+                      </div>
+                    </div>
+                    <p
+                      className={`mt-3 text-xs font-semibold ${
+                        attached ? 'text-[#15803D]' : 'text-[#7C3AED]'
+                      }`}
+                    >
+                      {attached
+                        ? 'Simulated PDF attached · Click to remove'
+                        : 'Click to attach simulated PDF'}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Review & Submit */}
+        {step === 4 && (
+          <div className="bg-white rounded-[12px] border border-[#E2E8F0] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
               <p className="text-xs text-[#64748B]">Company Name</p>
-              <p className="font-semibold text-[#1E293B]">{form.companyName}</p>
+              <p className="font-semibold text-[#1E293B] mt-0.5">{form.companyName}</p>
             </div>
             <div>
               <p className="text-xs text-[#64748B]">Domain &amp; Tax ID</p>
-              <p className="font-medium text-[#1E293B]">
+              <p className="font-medium text-[#1E293B] mt-0.5">
                 {form.domain} · <span className="font-mono text-xs">{form.taxId}</span>
               </p>
             </div>
             <div>
               <p className="text-xs text-[#64748B]">Track &amp; Tier</p>
-              <p className="font-medium text-[#1E293B]">
+              <p className="font-medium text-[#1E293B] mt-0.5">
                 {form.partnerType} · {form.tier}
               </p>
             </div>
             <div>
               <p className="text-xs text-[#64748B]">Territory</p>
-              <p className="font-medium text-[#1E293B]">
+              <p className="font-medium text-[#1E293B] mt-0.5">
                 {form.country} ({form.region})
               </p>
             </div>
             <div>
               <p className="text-xs text-[#64748B]">Primary Contact</p>
-              <p className="font-medium text-[#1E293B]">
+              <p className="font-medium text-[#1E293B] mt-0.5">
                 {form.primaryContactName} ({form.primaryContactEmail})
               </p>
             </div>
             <div>
               <p className="text-xs text-[#64748B]">Attached Documents</p>
-              <p className="font-medium text-[#1E293B]">
+              <p className="font-semibold text-[#7C3AED] mt-0.5 tabular-nums">
                 {form.uploadedDocTypes.length} of 4 attached
               </p>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Footer Actions */}
       <div className="mt-6 pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">

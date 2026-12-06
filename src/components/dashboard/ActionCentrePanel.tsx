@@ -146,12 +146,12 @@ export const ActionCentrePanel: React.FC = () => {
   return (
     <section
       aria-label="Action Centre"
-      className="rounded-[16px] bg-white border border-[#E2E8F0] p-5 flex flex-col justify-between"
+      className="surface-card p-5 sm:p-6 flex flex-col justify-between"
     >
       <div>
         <div className="pb-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-[15.5px] font-bold text-[#1E293B]">Action Centre</h2>
+            <h2 className="font-display text-[16px] font-bold text-[#1E293B]">Action Centre</h2>
             <p className="text-xs text-[#64748B] mt-0.5">
               Items requiring operational attention across Phase 1 workflows
             </p>
@@ -166,21 +166,21 @@ export const ActionCentrePanel: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate({ route: row.route, filter: row.filter })}
-                  className="w-full py-2.5 px-2 -mx-2 rounded-[10px] hover:bg-[#F8F9FC] transition-colors flex items-center justify-between gap-3 cursor-pointer text-left"
+                  className="group w-full py-2.5 px-2.5 -mx-2.5 rounded-[11px] hover:bg-[#F8F9FC] transition-colors flex items-center justify-between gap-3 cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 ${row.iconBg} ${row.iconColor}`}
+                      className={`w-8.5 h-8.5 rounded-[10px] flex items-center justify-center shrink-0 ${row.iconBg} ${row.iconColor}`}
                     >
                       <Icon className="w-4 h-4" aria-hidden="true" />
                     </div>
-                    <span className="text-[13.5px] font-medium text-[#1E293B] truncate">
+                    <span className="text-[13.5px] font-medium text-[#1E293B] group-hover:text-[#7C3AED] transition-colors truncate">
                       {row.label}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`tabular-nums text-xs font-bold px-2 py-0.5 rounded-md ${
+                      className={`tabular-nums text-xs font-bold px-2.5 py-0.5 rounded-[8px] ${
                         row.count > 0
                           ? 'bg-slate-100 text-[#1E293B]'
                           : 'bg-slate-50 text-slate-400'
@@ -188,7 +188,7 @@ export const ActionCentrePanel: React.FC = () => {
                     >
                       {row.count}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7C3AED] group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                   </div>
                 </button>
               </li>

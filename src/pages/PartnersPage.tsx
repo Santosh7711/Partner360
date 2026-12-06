@@ -98,10 +98,10 @@ export const PartnersPage: React.FC = () => {
     return (
       <div className="space-y-6">
         {/* Partner Header Card */}
-        <div className="bg-white rounded-[16px] border border-[#E2E8F0] p-6">
+        <div className="surface-card p-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
-              <AvatarInitials name={myPartner.companyName} tone="violet" size="lg" />
+              <AvatarInitials name={myPartner.companyName} tone="auto" size="lg" />
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h2 className="font-display text-xl font-bold text-[#1E293B]">
@@ -442,17 +442,17 @@ export const PartnersPage: React.FC = () => {
               description="Adjust your search or status filters to view partner organizations."
             />
           ) : (
-            <div className="bg-white rounded-[16px] border border-[#E2E8F0] overflow-hidden">
+            <div className="surface-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] bg-[#F8F9FC]/70 text-[12px] font-semibold text-[#64748B]">
-                      <th className="py-3 px-4">Partner Organization</th>
-                      <th className="py-3 px-4">Partner ID</th>
-                      <th className="py-3 px-4">Track &amp; Region</th>
-                      <th className="py-3 px-4">Onboarding</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4 text-right">Action</th>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F8F9FC]/80 text-[12px] font-semibold text-[#64748B]">
+                      <th className="py-3.5 px-4">Partner Organization</th>
+                      <th className="py-3.5 px-4">Partner ID</th>
+                      <th className="py-3.5 px-4">Track &amp; Region</th>
+                      <th className="py-3.5 px-4">Onboarding</th>
+                      <th className="py-3.5 px-4">Status</th>
+                      <th className="py-3.5 px-4 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-sm">
@@ -468,19 +468,11 @@ export const PartnersPage: React.FC = () => {
                             setSelectedPartnerId(p.id);
                             setDrawerTab('overview');
                           }}
-                          className="hover:bg-[#F8F9FC] transition-colors cursor-pointer"
+                          className="hover:bg-[#FAF5FF]/55 transition-colors cursor-pointer"
                         >
-                          <td className="py-3.5 px-4">
+                          <td className="py-4 px-4">
                             <div className="flex items-center gap-3">
-                              <AvatarInitials
-                                name={p.companyName}
-                                tone={
-                                  p.status === PartnerStatus.ONBOARDING ||
-                                  p.status === PartnerStatus.PENDING
-                                    ? 'orange'
-                                    : 'violet'
-                                }
-                              />
+                              <AvatarInitials name={p.companyName} tone="auto" />
                               <div className="min-w-0">
                                 <p className="font-semibold text-[#1E293B] truncate">
                                   {p.companyName}

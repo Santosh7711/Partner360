@@ -1,5 +1,11 @@
 import React, { useEffect } from 'react';
 import { AlertTriangle, ArrowUpRight, X } from 'lucide-react';
+import {
+  AVATAR_TONES,
+  AvatarToneKey,
+  DESIGN_TOKENS,
+  resolveDeterministicAvatarTone,
+} from '../../config/designTokens';
 import { getCompanyInitials } from '../../utils/formatters';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -16,24 +22,26 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
     primary:
-      'bg-[#7C3AED] text-white hover:bg-[#6D28D9] active:bg-[#5B21B6] shadow-xs disabled:bg-[#C4B5FD]',
+      'bg-[#7C3AED] text-white hover:bg-[#6D28D9] active:bg-[#5B21B6] shadow-[0_1px_2px_rgba(124,58,237,0.25)] hover:shadow-[0_4px_12px_rgba(124,58,237,0.26)] disabled:bg-[#C4B5FD] disabled:shadow-none',
     secondary:
-      'bg-white text-[#1E293B] border border-[#E2E8F0] hover:bg-slate-50 hover:border-slate-300 disabled:text-slate-400',
+      'bg-white text-[#1E293B] border border-[#E2E8F0] hover:bg-[#F8F9FC] hover:border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] disabled:text-slate-400',
     orange:
-      'bg-[#F97316] text-white hover:bg-[#EA580C] active:bg-[#C2410C] shadow-xs disabled:bg-[#FDBA74]',
+      'bg-[#F97316] text-white hover:bg-[#EA580C] active:bg-[#C2410C] shadow-[0_1px_2px_rgba(249,115,22,0.25)] hover:shadow-[0_4px_12px_rgba(249,115,22,0.26)] disabled:bg-[#FDBA74] disabled:shadow-none',
     danger:
-      'bg-[#EF4444] text-white hover:bg-[#DC2626] active:bg-[#B91C1C] shadow-xs disabled:bg-[#FCA5A5]',
+      'bg-[#EF4444] text-white hover:bg-[#DC2626] active:bg-[#B91C1C] shadow-[0_1px_2px_rgba(239,68,68,0.22)] disabled:bg-[#FCA5A5]',
     ghost:
-      'bg-transparent text-[#64748B] hover:text-[#1E293B] hover:bg-slate-100 disabled:text-slate-300',
+      'bg-transparent text-[#64748B] hover:text-[#1E293B] hover:bg-slate-100/90 disabled:text-slate-300',
   };
 
   const sizeClasses =
-    size === 'sm' ? 'px-3 py-1.5 text-xs rounded-[8px] gap-1.5' : 'px-4 py-2 text-sm rounded-[9px] gap-2';
+    size === 'sm'
+      ? 'px-3 py-1.5 text-xs rounded-[9px] gap-1.5'
+      : 'px-4 py-2 text-[13.5px] rounded-[10px] gap-2';
 
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] ${variantClasses[variant]} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED] ${variantClasses[variant]} ${sizeClasses} ${className}`}
     >
       {children}
     </button>
@@ -42,33 +50,25 @@ export const Button: React.FC<ButtonProps> = ({
 
 interface AvatarInitialsProps {
   name: string;
-  tone?: 'violet' | 'orange' | 'teal' | 'blue' | 'indigo' | 'rose' | 'slate';
+  tone?: AvatarToneKey;
   size?: 'sm' | 'md' | 'lg';
 }
 
 export const AvatarInitials: React.FC<AvatarInitialsProps> = ({
   name,
-  tone = 'violet',
+  tone = 'auto',
   size = 'md',
 }) => {
-  const tones = {
-    violet: 'bg-[#F3E8FF] text-[#6D28D9]',
-    orange: 'bg-[#FFF1E6] text-[#C2410C]',
-    teal: 'bg-[#CCFBF1] text-[#0F766E]',
-    blue: 'bg-[#DBEAFE] text-[#1D4ED8]',
-    indigo: 'bg-[#E0E7FF] text-[#4338CA]',
-    rose: 'bg-[#FCE7F3] text-[#BE185D]',
-    slate: 'bg-slate-100 text-slate-700',
-  };
+  const resolvedTone = tone === 'auto' ? resolveDeterministicAvatarTone(name) : tone;
   const sizes = {
-    sm: 'w-7 h-7 text-[11px] rounded-lg',
-    md: 'w-9 h-9 text-xs rounded-[10px]',
-    lg: 'w-11 h-11 text-sm rounded-xl',
+    sm: 'w-8 h-8 text-[11px] rounded-[9px]',
+    md: 'w-9 h-9 text-xs rounded-[11px]',
+    lg: 'w-12 h-12 text-sm rounded-[13px]',
   };
 
   return (
     <div
-      className={`inline-flex items-center justify-center font-display font-semibold shrink-0 select-none ${tones[tone]} ${sizes[size]}`}
+      className={`inline-flex items-center justify-center font-display font-bold tracking-tight shrink-0 select-none ${AVATAR_TONES[resolvedTone]} ${sizes[size]}`}
       aria-hidden="true"
     >
       {getCompanyInitials(name)}
@@ -104,37 +104,36 @@ export const PastelKpiCard: React.FC<PastelKpiCardProps> = ({
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`group w-full text-left rounded-[16px] p-4 sm:p-5 border border-black/[0.04] transition-all duration-150 ${pastelBg} ${
+      className={`group w-full text-left rounded-[16px] p-5 border border-black/[0.045] ring-1 ring-inset ring-white/60 ${pastelBg} ${
         onClick
-          ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED]'
-          : ''
+          ? 'surface-card-interactive cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED]'
+          : DESIGN_TOKENS.shadows.card
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div
-          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg} ${iconColor}`}
+          className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ${iconBg} ${iconColor}`}
         >
-          <Icon className="w-5 h-5" aria-hidden="true" />
+          <Icon className="w-[19px] h-[19px]" aria-hidden="true" />
         </div>
         {onClick && (
-          <ArrowUpRight
-            className="w-4 h-4 text-[#64748B] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-            aria-hidden="true"
-          />
+          <span className="w-7 h-7 rounded-lg bg-white/60 text-[#475569] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 shrink-0">
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </span>
         )}
       </div>
 
-      <div className="mt-3.5">
-        <p className="text-[13px] font-medium text-[#475569] leading-snug">{title}</p>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-display text-[28px] font-bold tracking-tight text-[#1E293B] tabular-nums leading-none">
+      <div className="mt-4">
+        <p className="text-[12.5px] font-semibold text-[#475569] leading-snug">{title}</p>
+        <div className="mt-1.5 flex items-baseline gap-2.5">
+          <span className="font-display text-[30px] font-bold tracking-tight text-[#1E293B] tabular-nums leading-none">
             {value}
           </span>
           {trend && (
-            <span className="text-xs font-medium text-[#475569] tabular-nums">{trend}</span>
+            <span className="text-xs font-semibold text-[#334155] tabular-nums">{trend}</span>
           )}
         </div>
-        <p className="mt-2 text-xs text-[#64748B] leading-relaxed">{context}</p>
+        <p className="mt-2.5 text-[12px] text-[#64748B] leading-relaxed">{context}</p>
       </div>
     </Tag>
   );
@@ -173,15 +172,15 @@ export const SlideDrawer: React.FC<DrawerProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
       <div
-        className="fixed inset-0 bg-slate-900/25 backdrop-blur-[1px] transition-opacity"
+        className="fixed inset-0 bg-slate-900/25 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
       />
       <div
-        className={`relative z-10 w-full ${widthClass} bg-white h-full shadow-2xl border-l border-[#E2E8F0] flex flex-col`}
+        className={`relative z-10 w-full ${widthClass} bg-white h-full shadow-[0_24px_60px_-12px_rgba(15,23,42,0.22)] border-l border-[#E2E8F0] flex flex-col`}
       >
-        <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-start justify-between gap-4 shrink-0">
+        <div className="px-6 py-4 border-b border-[#E2E8F0] bg-[#FCFDFF] flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-[#1E293B] truncate">{title}</h2>
+            <h2 className="font-display text-[17px] font-bold text-[#1E293B] truncate">{title}</h2>
             {subtitle && <p className="text-xs text-[#64748B] mt-0.5 truncate">{subtitle}</p>}
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -189,7 +188,7 @@ export const SlideDrawer: React.FC<DrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-[#64748B] hover:text-[#1E293B] hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-2 rounded-[9px] text-[#64748B] hover:text-[#1E293B] hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="Close detail panel"
             >
               <X className="w-4 h-4" />
@@ -225,11 +224,11 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px]" onClick={onCancel} />
-      <div className="relative z-10 w-full max-w-md bg-white rounded-[16px] border border-[#E2E8F0] shadow-xl p-6">
+      <div className="fixed inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onCancel} />
+      <div className="relative z-10 w-full max-w-md bg-white rounded-[16px] border border-[#E2E8F0] shadow-[0_24px_48px_-12px_rgba(15,23,42,0.18)] p-6">
         <div className="flex items-start gap-3.5">
           <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+            className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 ${
               variant === 'danger'
                 ? 'bg-[#FEE2E2] text-[#DC2626]'
                 : variant === 'orange'
@@ -270,12 +269,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   description,
   action,
 }) => (
-  <div className="bg-white rounded-[14px] border border-[#E2E8F0] px-6 py-12 text-center">
-    <div className="w-12 h-12 rounded-2xl bg-[#F8F9FC] border border-[#E2E8F0] text-[#64748B] flex items-center justify-center mx-auto">
+  <div className="surface-card px-6 py-14 text-center">
+    <div className="w-12 h-12 rounded-2xl bg-[#F3E8FF]/60 text-[#7C3AED] flex items-center justify-center mx-auto">
       <Icon className="w-6 h-6" />
     </div>
-    <h3 className="mt-4 font-display text-base font-semibold text-[#1E293B]">{title}</h3>
-    <p className="mt-1 text-sm text-[#64748B] max-w-md mx-auto">{description}</p>
+    <h3 className="mt-4 font-display text-base font-bold text-[#1E293B]">{title}</h3>
+    <p className="mt-1.5 text-sm text-[#64748B] max-w-md mx-auto leading-relaxed">{description}</p>
     {action && <div className="mt-5 flex justify-center">{action}</div>}
   </div>
 );
@@ -287,7 +286,7 @@ interface SegmentedTabsProps {
 }
 
 export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({ tabs, activeTab, onChange }) => (
-  <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 rounded-[11px] overflow-x-auto max-w-full">
+  <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 border border-[#E2E8F0]/70 rounded-[12px] overflow-x-auto max-w-full">
     {tabs.map((tab) => {
       const active = tab.id === activeTab;
       return (
@@ -295,9 +294,9 @@ export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({ tabs, activeTab, o
           key={tab.id}
           type="button"
           onClick={() => onChange(tab.id)}
-          className={`px-3.5 py-1.5 text-[13px] font-medium rounded-[8px] transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+          className={`px-3.5 py-1.5 text-[13px] font-medium rounded-[9px] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
             active
-              ? 'bg-white text-[#7C3AED] shadow-xs'
+              ? 'bg-white text-[#7C3AED] font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08)]'
               : 'text-[#64748B] hover:text-[#1E293B]'
           }`}
         >
@@ -305,7 +304,7 @@ export const SegmentedTabs: React.FC<SegmentedTabsProps> = ({ tabs, activeTab, o
           {typeof tab.count === 'number' && (
             <span
               className={`text-xs tabular-nums ${
-                active ? 'text-[#7C3AED]/80 font-semibold' : 'text-slate-400'
+                active ? 'text-[#7C3AED]/85 font-bold' : 'text-slate-400'
               }`}
             >
               {tab.count}

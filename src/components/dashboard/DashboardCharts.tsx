@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   Legend,
-  Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -33,16 +33,24 @@ const C = DESIGN_TOKENS.charts;
 interface ChartCardProps {
   title: string;
   subtitle: string;
+  metricBadge?: string;
   children: React.ReactNode;
 }
 
-const ChartCard: React.FC<ChartCardProps> = ({ title, subtitle, children }) => (
-  <div className="bg-white rounded-[16px] border border-[#E2E8F0] p-5 flex flex-col">
-    <div className="mb-4">
-      <h3 className="font-display text-[14.5px] font-bold text-[#1E293B]">{title}</h3>
-      <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>
+const ChartCard: React.FC<ChartCardProps> = ({ title, subtitle, metricBadge, children }) => (
+  <div className="surface-card p-5 sm:p-6 flex flex-col hover:border-slate-300/90 transition-colors">
+    <div className="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <h3 className="font-display text-[15px] font-bold text-[#1E293B]">{title}</h3>
+        <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>
+      </div>
+      {metricBadge && (
+        <span className="text-xs font-semibold text-[#64748B] tabular-nums whitespace-nowrap shrink-0">
+          {metricBadge}
+        </span>
+      )}
     </div>
-    <div className="h-[220px] w-full">{children}</div>
+    <div className="h-[232px] w-full">{children}</div>
   </div>
 );
 
@@ -68,13 +76,13 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
   opportunityLocks,
   chartsToShow,
 }) => {
-  // 1. Partner Lifecycle Distribution
+  // 1. Partner Lifecycle Distribution (Coordinated Violet, Orange, Blue, Teal, Slate)
   const partnerLifecycleData = useMemo(
     () => [
       {
         name: PartnerStatus.ACTIVE,
         value: partners.filter((p) => p.status === PartnerStatus.ACTIVE).length,
-        color: C.green,
+        color: C.teal,
       },
       {
         name: PartnerStatus.ONBOARDING,
@@ -89,7 +97,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
       {
         name: PartnerStatus.SUSPENDED,
         value: partners.filter((p) => p.status === PartnerStatus.SUSPENDED).length,
-        color: C.rose,
+        color: C.violetLight,
       },
       {
         name: PartnerStatus.INACTIVE,
@@ -100,7 +108,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     [partners]
   );
 
-  // 2. Partner Onboarding Trend (last 6 months reconciled against actual registeredAt & activatedAt)
+  // 2. Partner Onboarding Trend
   const partnerTrendData = useMemo(() => {
     const months = getLastNMonthKeys(6);
     return months.map((m) => ({
@@ -132,7 +140,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     [customers]
   );
 
-  // 4. Customer Registration Trend (last 6 months reconciled against registeredAt & validatedAt)
+  // 4. Customer Registration Trend
   const customerTrendData = useMemo(() => {
     const months = getLastNMonthKeys(6);
     return months.map((m) => ({
@@ -146,7 +154,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     }));
   }, [customers]);
 
-  // 5. Agreement Renewal Timeline (bucketed by actual days remaining)
+  // 5. Agreement Renewal Timeline
   const agreementTimelineData = useMemo(() => {
     let expired = 0;
     let within30 = 0;
@@ -165,11 +173,11 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     });
 
     return [
-      { window: 'Expired', count: expired, color: C.rose },
+      { window: 'Expired', count: expired, color: C.roseLight },
       { window: '0–30d', count: within30, color: C.orange },
       { window: '31–60d', count: within60, color: C.blue },
       { window: '61–90d', count: within90, color: C.violet },
-      { window: '90d+', count: beyond90, color: C.green },
+      { window: '90d+', count: beyond90, color: C.teal },
     ];
   }, [agreements]);
 
@@ -194,7 +202,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
       {
         status: 'Expired',
         count: opportunityLocks.filter((l) => l.status === OpportunityLockStatus.EXPIRED).length,
-        color: C.rose,
+        color: C.violetLight,
       },
     ],
     [opportunityLocks]
@@ -203,9 +211,11 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
   const tooltipStyle = {
     backgroundColor: '#FFFFFF',
     borderColor: '#E2E8F0',
-    borderRadius: '10px',
-    boxShadow: '0 4px 16px rgba(15, 23, 42, 0.08)',
+    borderRadius: '12px',
+    boxShadow: '0 10px 26px -6px rgba(15, 23, 42, 0.12)',
     fontSize: '12px',
+    padding: '8px 12px',
+    color: '#1E293B',
   };
 
   return (
@@ -214,6 +224,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
         <ChartCard
           title="Partner Lifecycle Distribution"
           subtitle="Current breakdown across onboarding and activation states"
+          metricBadge={`${partners.length} total`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -221,17 +232,36 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                 data={partnerLifecycleData}
                 dataKey="value"
                 nameKey="name"
-                cx="42%"
+                cx="40%"
                 cy="50%"
-                innerRadius={56}
-                outerRadius={84}
+                innerRadius={58}
+                outerRadius={86}
                 paddingAngle={3}
+                cornerRadius={6}
                 stroke="none"
               >
                 {partnerLifecycleData.map((entry) => (
                   <Cell key={entry.name} fill={entry.color} />
                 ))}
               </Pie>
+              <text
+                x="40%"
+                y="47%"
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className="fill-[#1E293B] font-display text-[22px] font-bold"
+              >
+                {partners.length}
+              </text>
+              <text
+                x="40%"
+                y="58%"
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className="fill-[#64748B] text-[11px] font-medium"
+              >
+                Partners
+              </text>
               <Tooltip contentStyle={tooltipStyle} />
               <Legend
                 layout="vertical"
@@ -239,7 +269,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                 align="right"
                 iconType="circle"
                 iconSize={8}
-                wrapperStyle={{ fontSize: '12px', color: '#475569' }}
+                wrapperStyle={{ fontSize: '12px', color: '#475569', lineHeight: '22px' }}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -252,29 +282,41 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
           subtitle="Monthly registrations vs completed activations (last 6 months)"
         >
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={partnerTrendData} margin={{ top: 10, right: 16, left: -20, bottom: 0 }}>
+            <AreaChart data={partnerTrendData} margin={{ top: 10, right: 16, left: -20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="gradViolet" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={C.violet} stopOpacity={0.18} />
+                  <stop offset="95%" stopColor={C.violet} stopOpacity={0.01} />
+                </linearGradient>
+                <linearGradient id="gradTeal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={C.teal} stopOpacity={0.18} />
+                  <stop offset="95%" stopColor={C.teal} stopOpacity={0.01} />
+                </linearGradient>
+              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
               <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '12px' }} />
-              <Line
+              <Area
                 type="monotone"
                 dataKey="Registrations"
                 stroke={C.violet}
                 strokeWidth={2.5}
-                dot={{ r: 3.5, fill: C.violet }}
-                activeDot={{ r: 5 }}
+                fill="url(#gradViolet)"
+                dot={{ r: 3.5, fill: '#FFFFFF', stroke: C.violet, strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: C.violet }}
               />
-              <Line
+              <Area
                 type="monotone"
                 dataKey="Activations"
-                stroke={C.green}
+                stroke={C.teal}
                 strokeWidth={2.5}
-                dot={{ r: 3.5, fill: C.green }}
-                activeDot={{ r: 5 }}
+                fill="url(#gradTeal)"
+                dot={{ r: 3.5, fill: '#FFFFFF', stroke: C.teal, strokeWidth: 2 }}
+                activeDot={{ r: 5, fill: C.teal }}
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
       )}
@@ -283,6 +325,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
         <ChartCard
           title="Customer Ownership Distribution"
           subtitle="Direct accounts, partner-managed accounts, and unassigned queue"
+          metricBadge={`${customers.length} accounts`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -290,17 +333,36 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                 data={customerOwnershipData}
                 dataKey="value"
                 nameKey="name"
-                cx="42%"
+                cx="40%"
                 cy="50%"
-                innerRadius={56}
-                outerRadius={84}
+                innerRadius={58}
+                outerRadius={86}
                 paddingAngle={3}
+                cornerRadius={6}
                 stroke="none"
               >
                 {customerOwnershipData.map((entry) => (
                   <Cell key={entry.name} fill={entry.color} />
                 ))}
               </Pie>
+              <text
+                x="40%"
+                y="47%"
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className="fill-[#1E293B] font-display text-[22px] font-bold"
+              >
+                {customers.length}
+              </text>
+              <text
+                x="40%"
+                y="58%"
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className="fill-[#64748B] text-[11px] font-medium"
+              >
+                Customers
+              </text>
               <Tooltip contentStyle={tooltipStyle} />
               <Legend
                 layout="vertical"
@@ -308,7 +370,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                 align="right"
                 iconType="circle"
                 iconSize={8}
-                wrapperStyle={{ fontSize: '12px', color: '#475569' }}
+                wrapperStyle={{ fontSize: '12px', color: '#475569', lineHeight: '22px' }}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -321,14 +383,14 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
           subtitle="Monthly customer submissions and validated approvals"
         >
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={customerTrendData} margin={{ top: 10, right: 16, left: -20, bottom: 0 }}>
+            <BarChart data={customerTrendData} margin={{ top: 10, right: 16, left: -20, bottom: 0 }} barGap={6}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
               <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#F8FAFC' }} />
               <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '12px' }} />
-              <Bar dataKey="Registered" fill={C.blue} radius={[6, 6, 0, 0]} maxBarSize={24} />
-              <Bar dataKey="Approved" fill={C.teal} radius={[6, 6, 0, 0]} maxBarSize={24} />
+              <Bar dataKey="Registered" fill={C.blue} radius={[6, 6, 0, 0]} maxBarSize={22} />
+              <Bar dataKey="Approved" fill={C.teal} radius={[6, 6, 0, 0]} maxBarSize={22} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -338,13 +400,14 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
         <ChartCard
           title="Agreement Renewal Timeline"
           subtitle="Upcoming partner agreement expirations by renewal window"
+          metricBadge={`${agreements.length} agreements`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={agreementTimelineData} margin={{ top: 10, right: 16, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
               <XAxis dataKey="window" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
               <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#F8FAFC' }} />
               <Bar dataKey="count" name="Agreements" radius={[8, 8, 0, 0]} maxBarSize={36}>
                 {agreementTimelineData.map((entry) => (
                   <Cell key={entry.window} fill={entry.color} />
@@ -359,6 +422,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
         <ChartCard
           title="Opportunity Lock Status"
           subtitle="Active protection windows, pending approvals, and expirations"
+          metricBadge={`${opportunityLocks.length} locks`}
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -369,7 +433,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
               <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
               <YAxis type="category" dataKey="status" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} width={68} />
-              <Tooltip contentStyle={tooltipStyle} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#F8FAFC' }} />
               <Bar dataKey="count" name="Locks" radius={[0, 8, 8, 0]} barSize={24}>
                 {lockStatusData.map((entry) => (
                   <Cell key={entry.status} fill={entry.color} />

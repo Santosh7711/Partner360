@@ -361,12 +361,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       setMobileNavOpen(false);
                     }}
                     title={isCompact ? displayLabel : undefined}
-                    className={`w-full flex items-center gap-3 rounded-[10px] transition-colors duration-150 cursor-pointer ${
-                      isCompact ? 'justify-center px-2 py-2.5' : 'px-2.5 py-2'
+                    className={`w-full flex items-center gap-3 rounded-[10px] transition-all duration-150 cursor-pointer ${
+                      isCompact ? 'justify-center px-2 py-2.5' : 'px-3 py-2.5'
                     } ${
                       active
-                        ? 'bg-[#F3E8FF] text-[#7C3AED] font-semibold'
-                        : 'text-[#475569] hover:bg-slate-50 hover:text-[#1E293B] font-medium'
+                        ? 'bg-[#F3E8FF] text-[#7C3AED] font-semibold ring-1 ring-inset ring-[#DDD6FE]/80'
+                        : 'text-[#475569] hover:bg-[#F8F9FC] hover:text-[#1E293B] font-medium'
                     }`}
                   >
                     <Icon
@@ -402,12 +402,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       setMobileNavOpen(false);
                     }}
                     title={isCompact ? item.label : undefined}
-                    className={`w-full flex items-center justify-between gap-2 rounded-[10px] transition-colors duration-150 cursor-pointer ${
-                      isCompact ? 'justify-center px-2 py-2.5 relative' : 'px-2.5 py-2'
+                    className={`w-full flex items-center justify-between gap-2 rounded-[10px] transition-all duration-150 cursor-pointer ${
+                      isCompact ? 'justify-center px-2 py-2.5 relative' : 'px-3 py-2.5'
                     } ${
                       active
-                        ? 'bg-[#F3E8FF] text-[#7C3AED] font-semibold'
-                        : 'text-[#475569] hover:bg-slate-50 hover:text-[#1E293B] font-medium'
+                        ? 'bg-[#F3E8FF] text-[#7C3AED] font-semibold ring-1 ring-inset ring-[#DDD6FE]/80'
+                        : 'text-[#475569] hover:bg-[#F8F9FC] hover:text-[#1E293B] font-medium'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0">
@@ -441,11 +441,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Sidebar Bottom User Profile */}
       <div className="p-3 border-t border-[#E2E8F0]/80 shrink-0">
         <div
-          className={`flex items-center gap-2.5 rounded-[10px] p-1.5 ${
+          className={`flex items-center gap-2.5 rounded-[11px] bg-[#F8F9FC] border border-[#E2E8F0]/70 p-2 ${
             isCompact ? 'justify-center' : ''
           }`}
         >
-          <AvatarInitials name={currentUser.name} tone="violet" size="sm" />
+          <AvatarInitials name={currentUser.name} tone="auto" size="sm" />
           {!isCompact && (
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-semibold text-[#1E293B] truncate leading-tight">
@@ -500,7 +500,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         }`}
       >
         {/* Compact White Header */}
-        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-xs border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.025)] px-4 sm:px-6 flex items-center justify-between gap-3">
           {/* Left: Mobile menu + Page Title */}
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -612,7 +612,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </button>
 
               {roleMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-72 bg-white rounded-[12px] border border-[#E2E8F0] shadow-xl py-1.5 z-40">
+                <div className="absolute right-0 mt-2 w-72 bg-white rounded-[14px] border border-[#E2E8F0] shadow-[0_14px_34px_-8px_rgba(15,23,42,0.14)] py-1.5 z-40">
                   <div className="px-3 py-1.5 border-b border-slate-100">
                     <p className="text-[11px] font-semibold text-[#64748B]">
                       Switch Demo Role Persona
@@ -684,7 +684,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </button>
 
               {profileMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-[12px] border border-[#E2E8F0] shadow-xl py-1.5 z-40">
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-[14px] border border-[#E2E8F0] shadow-[0_14px_34px_-8px_rgba(15,23,42,0.14)] py-1.5 z-40">
                   <div className="px-3.5 py-2.5 border-b border-slate-100">
                     <p className="text-sm font-semibold text-[#1E293B]">{currentUser.name}</p>
                     <p className="text-xs text-[#64748B] truncate">{currentUser.email}</p>

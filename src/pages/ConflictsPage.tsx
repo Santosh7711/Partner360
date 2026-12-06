@@ -139,17 +139,17 @@ export const ConflictsPage: React.FC = () => {
           description="All customer ownership claims matching this filter are clear."
         />
       ) : (
-        <div className="bg-white rounded-[16px] border border-[#E2E8F0] overflow-hidden">
+        <div className="surface-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8F9FC]/70 text-[12px] font-semibold text-[#64748B]">
-                  <th className="py-3 px-4">Customer Account</th>
-                  <th className="py-3 px-4">Conflict Type</th>
-                  <th className="py-3 px-4">Claimants</th>
-                  <th className="py-3 px-4">Detected</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8F9FC]/80 text-[12px] font-semibold text-[#64748B]">
+                  <th className="py-3.5 px-4">Customer Account</th>
+                  <th className="py-3.5 px-4">Conflict Type</th>
+                  <th className="py-3.5 px-4">Claimants</th>
+                  <th className="py-3.5 px-4">Detected</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -157,11 +157,11 @@ export const ConflictsPage: React.FC = () => {
                   <tr
                     key={c.id}
                     onClick={() => setSelectedId(c.id)}
-                    className="hover:bg-[#F8F9FC] transition-colors cursor-pointer"
+                    className="hover:bg-[#FAF5FF]/55 transition-colors cursor-pointer"
                   >
-                    <td className="py-3.5 px-4">
+                    <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
-                        <AvatarInitials name={c.customerName} tone="rose" />
+                        <AvatarInitials name={c.customerName} tone="auto" />
                         <div className="min-w-0">
                           <p className="font-semibold text-[#1E293B] truncate">{c.customerName}</p>
                           <p className="font-mono text-xs text-[#64748B]">
